@@ -1,4 +1,4 @@
 public class Player {
-    publicString name;
-    public int position;
+    public String name;
+    public int currentPosition;
 }

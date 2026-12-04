@@ -1,7 +1,8 @@
 public class UI {
     void main(){
-        Game game=new Game();
-        game.initializeGame();
+        Gameorchestrator game=new Gameorchestrator();
+        game.initializeGame(10,2,1);
+        
         game.startGame();
     }
 }

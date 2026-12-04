@@ -1,3 +1,6 @@
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public class Gameorchestrator {
     public Board board;
     public Deque<Player> players;
@@ -5,11 +8,12 @@ public class Gameorchestrator {
 
     public void initializeGame(int boardSize,int numberOfPlayers,int diceCount){
         board=new Board(boardSize);
-        players=new Deque<>();
-        for(int i=0;i<numberOfPlayers;i++){
+
+        players=new ArrayDeque<>();
+        for(int i=numberOfPlayers-1;i>-1;i--){
             Player player=new Player();
             player.name="P"+(i+1);
-            player.position=0;
+            player.currentPosition=0;
             players.add(player);
         }
 
@@ -20,35 +24,44 @@ public class Gameorchestrator {
         boolean isGameCompleted=false;
         while(!isGameCompleted){
             Player currentPlayer=players.poll();
-            players.offer(currentPlayer);
+            IO.println("Player "+ currentPlayer.name+" is playing");
             
             int diceValue=dice.rollDice();
-            int newPosition=nextPosition(currentPlayer.position+diceValue);
+            IO.println("Player "+ currentPlayer.name+" rolled got "+ diceValue);
             
-            if(newPosition>board.n*board.n){
+            int newPosition=nextPosition(currentPlayer, currentPlayer.currentPosition+diceValue);
+            
+            if(newPosition>board.n*board.n-1){
+                IO.println("Invalid position for player "+ currentPlayer.name);
                 continue;
             }
-            int[] cellNumber=board.getCellNumber(newPosition);
-            Cell cell=board.cells[cellNumber[0]][cellNumber[1]];
             
-            currentPlayer.position=newPosition;
+            IO.println("Player "+ currentPlayer.name+" moved from "+ currentPlayer.currentPosition+" to "+ newPosition);
+            currentPlayer.currentPosition=newPosition;
             
-            if(newPosition==board.n*board.n){
-                System.out.println(currentPlayer.name+" has won the game");
+            if(newPosition==board.n*board.n-1){
+                IO.println(currentPlayer.name+" has won the game");
                 isGameCompleted=true;
                 break;
             }
+            IO.println("-----------------------------------------");
             players.add(currentPlayer);
         }
     }
 
-    private int nextPosition(int position){
+    private int nextPosition(Player player, int position){
+        if(position>board.n*board.n-1){
+            IO.println("Invalid position for player "+ player.name);
+            return player.currentPosition;
+        }
         int[] cellNumber=board.getCellNumber(position);
         Jump jump=board.cells[cellNumber[0]][cellNumber[1]].jump;
-        
         if(jump==null){
             return position;
         }
-        return jump.endPosition;
+        if(jump.startPosition==position && jump.endPosition<board.n*board.n){
+            return jump.endPosition;
+        }
+        return player.currentPosition;
     }
 }
